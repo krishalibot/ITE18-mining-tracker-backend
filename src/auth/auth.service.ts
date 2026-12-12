@@ -24,7 +24,14 @@ export class AuthService {
   ) {}
 
   async validateEmployee(email: string, plainPassword: string): Promise<Employee> {
+    if (typeof email !== 'string' || typeof plainPassword !== 'string') {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail || !plainPassword) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
 
     const employee = await this.employeeRepository
       .createQueryBuilder('employee')
