@@ -21,17 +21,24 @@ import { SuppliersModule } from './suppliers/suppliers.module';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        host: config.get<string>('DB_HOST'),
-        port: Number(config.get<string>('DB_PORT')),
-        username: config.get<string>('DB_USERNAME'),
-        password: config.get<string>('DB_PASSWORD'),
-        database: config.get<string>('DB_DATABASE'),
-        entities: [Employee, Role],
-        autoLoadEntities: true,
-        synchronize: false,
-      }),
+      useFactory: (config: ConfigService) => {
+        const url = config.get<string>('DATABASE_URL');
+        return {
+          type: 'postgres' as const,
+          ...(url
+            ? { url, ssl: { rejectUnauthorized: false } }
+            : {
+                host: config.get<string>('DB_HOST'),
+                port: Number(config.get<string>('DB_PORT')),
+                username: config.get<string>('DB_USERNAME'),
+                password: config.get<string>('DB_PASSWORD'),
+                database: config.get<string>('DB_DATABASE'),
+              }),
+          entities: [Employee, Role],
+          autoLoadEntities: true,
+          synchronize: false,
+        };
+      },
     }),
     AuthModule,
     EquipmentModule,
