@@ -25,7 +25,14 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
+    const swaggerCdn = 'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.15.5';
+    SwaggerModule.setup('api/docs', app, document, {
+    customCssUrl: `${swaggerCdn}/swagger-ui.min.css`,
+    customJs: [
+        `${swaggerCdn}/swagger-ui-bundle.min.js`,
+        `${swaggerCdn}/swagger-ui-standalone-preset.min.js`,
+    ],
+  });
 
   await app.listen(process.env.PORT ?? 3000);
 }
